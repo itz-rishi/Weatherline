@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f7f1" />
+    <title>Weatherline | Your daily forecast</title>
+  </head>
+  <body>
+    <div class="weather-effects" aria-hidden="true">
+      <div class="sun-orb"></div>
+      <div class="sun-rays"></div>
+      <div class="cloud cloud-one"></div>
+      <div class="cloud cloud-two"></div>
+      <div class="cloud cloud-three"></div>
+      <div class="rain-layer"></div>
+      <div class="rain-ripple ripple-one"></div>
+      <div class="rain-ripple ripple-two"></div>
+      <div class="snow-layer"></div>
+      <div class="fog-layer fog-one"></div>
+      <div class="fog-layer fog-two"></div>
+      <div class="lightning-flash"></div>
+      <div class="moon-orb"></div>
+      <div class="stars-layer"></div>
+    </div>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Weatherline home">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <span>weatherline</span>
+        </a>
+        <div class="topbar-status"><span class="status-dot"></span> Live conditions</div>
+      </header>
+
+      <main>
+        <section class="hero-section" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow">Your daily atmosphere report</p>
+            <h1 id="page-title">Look outside,<br /><em>with context.</em></h1>
+            <p class="hero-description">Clear skies, shifting winds, and the little details that help you plan the day.</p>
+          </div>
+          <form class="search-form" id="search-form">
+            <label for="city-search">Find a place</label>
+            <div class="search-control">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="city-search" name="city" type="search" placeholder="Search city or postcode" autocomplete="off" required />
+              <button type="submit" aria-label="Search for location">Go</button>
+            </div>
+            <button class="location-button" id="use-location" type="button">📍 Use My Location</button>
+            <p class="search-hint">Try a city, region, or country</p>
+          </form>
+        </section>
+
+        <div id="app-status" class="app-status" role="status" aria-live="polite"></div>
+
+        <section class="weather-dashboard" id="weather-dashboard" aria-label="Current weather and forecast">
+          <div class="current-weather panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-label">Right now</p>
+                <h2 id="location-name">Waiting for a place</h2>
+              </div>
+              <span class="location-pin" aria-hidden="true">⌖</span>
+            </div>
+            <div class="current-reading">
+              <div class="weather-symbol" id="current-icon" aria-hidden="true">◌</div>
+              <div class="temperature"><span id="current-temp">—</span><sup>°</sup></div>
+              <div class="condition-block">
+                <strong id="current-condition">Waiting for weather data</strong>
+                <span>Feels like <b id="feels-like">—</b>°</span>
+              </div>
+            </div>
+            <div class="current-meta">
+              <div><span>High / low</span><strong><b id="today-high">—</b>° / <b id="today-low">—</b>°</strong></div>
+              <div><span>Wind</span><strong id="wind-speed">—</strong></div>
+              <div><span>Humidity</span><strong id="humidity">—</strong></div>
+            </div>
+          </div>
+
+          <div class="sun-panel panel">
+            <div class="panel-heading">
+              <p class="section-label">Daylight</p>
+              <span class="sunrise-icon" aria-hidden="true">◒</span>
+            </div>
+            <div class="sun-times"><div><span>Sunrise</span><strong id="sunrise">—</strong></div><div><span>Sunset</span><strong id="sunset">—</strong></div></div>
+            <div class="sun-track"><span class="sun-position" id="sun-position"></span></div>
+            <p class="daylight-note" id="daylight-note">Add your API key to see live daylight.</p>
+          </div>
+
+          <div class="forecast-panel panel">
+            <div class="panel-heading">
+              <p class="section-label">The next few days</p>
+              <span class="forecast-icon" aria-hidden="true">☷</span>
+            </div>
+            <div class="forecast-list" id="forecast-list"><div class="forecast-row current-summary"><span class="forecast-day">Ready</span><span class="forecast-condition"><i aria-hidden="true">⌁</i>Search for a city</span><span class="forecast-temp"><b>—</b><span>—</span></span></div></div>
+          </div>
+        </section>
+      </main>
+      <footer><span>Data from OpenWeather</span><span id="updated-time">Updated just now</span></footer>
+    </div>
+    <script type="module" src="/src/app.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+  </body>
+</html>
