@@ -61,7 +61,11 @@ function renderWeather(data) {
   document.querySelector('#daylight-note').textContent = theme === 'weather-night'
     ? 'The sky is quiet for the night.'
     : `${currentWeather.description[0].toUpperCase()}${currentWeather.description.slice(1)} with a high of ${Math.round(main.temp_max)}° today.`;
-  forecastList.innerHTML = `<div class="forecast-row current-summary"><span class="forecast-day">Now</span><span class="forecast-condition"><i aria-hidden="true">${icon}</i>${currentWeather.description}</span><span class="forecast-temp"><b>${temperature}°</b><span>${main.humidity}% RH</span></span></div>`;
+  forecastList.innerHTML = '<div class="forecast-row current-summary"><span class="forecast-day">Now</span><span class="forecast-condition"><i aria-hidden="true"></i></span><span class="forecast-temp"><b></b><span></span></span></div>';
+  forecastList.querySelector('i').textContent = icon;
+  forecastList.querySelector('.forecast-condition').append(currentWeather.description);
+  forecastList.querySelector('b').textContent = `${temperature}°`;
+  forecastList.querySelector('.forecast-temp span').textContent = `${main.humidity}% RH`;
   weatherDashboard.classList.add('is-loaded');
   document.querySelector('#updated-time').textContent = `Updated ${formatTime(data.dt, data.timezone)}`;
 }
@@ -77,16 +81,24 @@ async function fetchWeather(params) {
   return data;
 }
 
+// Only the latest user action may update the dashboard.
+let latestRequest = 0;
+
 async function loadWeather(query) {
+  const request = ++latestRequest;
+  locationButton.disabled = false;
   if (!API_KEY || API_KEY === 'YOUR_API_KEY') {
     setStatus('Add your OpenWeather key to .env.local first.', 'error');
     return;
   }
   setStatus('Reading the sky…', 'loading');
   try {
-    renderWeather(await fetchWeather(new URLSearchParams({ q: query, appid: API_KEY, units: 'metric' })));
+    const data = await fetchWeather(new URLSearchParams({ q: query, appid: API_KEY, units: 'metric' }));
+    if (request !== latestRequest) return;
+    renderWeather(data);
     setStatus('');
   } catch (error) {
+    if (request !== latestRequest) return;
     setStatus(error.message || 'Something went wrong. Please try again.', 'error');
   }
 }
@@ -101,19 +113,25 @@ function detectLocation() {
     return;
   }
 
+  const request = ++latestRequest;
   locationButton.disabled = true;
   setStatus('Detecting your location…', 'loading');
   navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+    if (request !== latestRequest) return;
     try {
       const params = new URLSearchParams({ lat: coords.latitude, lon: coords.longitude, appid: API_KEY, units: 'metric' });
-      renderWeather(await fetchWeather(params));
+      const data = await fetchWeather(params);
+      if (request !== latestRequest) return;
+      renderWeather(data);
       setStatus('');
     } catch (error) {
+      if (request !== latestRequest) return;
       setStatus(error.message || 'Unable to load your local weather. Please search for a city manually.', 'error');
     } finally {
-      locationButton.disabled = false;
+      if (request === latestRequest) locationButton.disabled = false;
     }
   }, (error) => {
+    if (request !== latestRequest) return;
     const message = error.code === error.PERMISSION_DENIED
       ? 'Location permission was denied. Please search for a city manually.'
       : error.code === error.TIMEOUT
@@ -128,6 +146,11 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   const query = input.value.trim();
   if (query) loadWeather(query);
+  else {
+    latestRequest++;
+    locationButton.disabled = false;
+    setStatus('Enter a city or postcode.', 'error');
+  }
 });
 
 locationButton.addEventListener('click', detectLocation);
